@@ -41,7 +41,7 @@ npm run preview
 El workflow `.github/workflows/daily-entry.yml` se ejecuta cada día a las `07:00 UTC` (y también puede lanzarse a mano desde la pestaña *Actions*):
 
 1. Añade el secreto **`GEMINI_API_KEY`** en **Settings → Secrets and variables → Actions**.
-2. *(Opcional)* Define la variable `GEMINI_MODEL` si quieres cambiar el modelo (por defecto `gemini-2.5-flash`).
+2. *(Opcional)* Define la variable `GEMINI_MODEL` si quieres cambiar el modelo (por defecto `gemini-3.5-flash-lite`).
 3. En **Settings → Actions → General → Workflow permissions**, asegúrate de permitir **Read and write permissions**.
 4. Cada día `scripts/publish-daily.mjs`:
    - lee el índice completo para no repetir temas,

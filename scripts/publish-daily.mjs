@@ -11,7 +11,7 @@ const isDryRun = args.has('--dry-run');
 const force = args.has('--force');
 
 const apiKey = process.env.GEMINI_API_KEY;
-const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const today = process.env.ENTRY_DATE || new Date().toISOString().slice(0, 10);
 
 if (!apiKey) {
