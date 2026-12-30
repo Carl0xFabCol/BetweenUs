@@ -82,6 +82,7 @@ const altAbsoluteUrl = Astro.site
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
       media="print"
       onload="this.media='all'"
+      data-astro-transition-persist="et-google-fonts"
     />
     <noscript>
       <link
@@ -123,6 +124,7 @@ const altAbsoluteUrl = Astro.site
               document.documentElement.dataset.theme;
             event.newDocument.documentElement.dataset.fontSize =
               document.documentElement.dataset.fontSize;
+            event.newDocument.documentElement.classList.add('et-soft-nav');
           });
         }
       })();

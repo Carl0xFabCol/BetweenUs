@@ -533,6 +533,9 @@ main {
 
 .entry-row {
   border-bottom: 1px solid var(--border);
+}
+
+.entry-row:nth-child(n + 12) {
   content-visibility: auto;
   contain-intrinsic-size: auto 8.5rem;
 }
@@ -666,6 +669,9 @@ main {
 .curiosity-card {
   border-top: 1px solid var(--border);
   padding-top: var(--space-5);
+}
+
+.curiosity-card:nth-child(n + 12) {
   content-visibility: auto;
   contain-intrinsic-size: auto 9rem;
 }
@@ -1214,16 +1220,16 @@ main {
 /* Astro View Transitions — calm, editorial page & shared-element motion */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(*) {
-    animation-duration: 280ms;
+    animation-duration: 240ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   ::view-transition-old(page-main) {
-    animation: et-vt-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+    animation: et-vt-out 130ms cubic-bezier(0.4, 0, 1, 1) both;
   }
 
   ::view-transition-new(page-main) {
-    animation: et-vt-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: et-vt-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   ::view-transition-old(site-header),
@@ -1252,7 +1258,7 @@ main {
   @keyframes et-vt-in {
     from {
       opacity: 0;
-      transform: translateY(7px);
+      transform: translateY(5px);
     }
     to {
       opacity: 1;
@@ -1260,12 +1266,9 @@ main {
     }
   }
 
-  .reveal {
-    animation: fadeUp 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  html[data-astro-transition] .reveal {
-    animation: none;
+  /* Run initial fade only on the very first load, never after a View Transition swap */
+  html:not(.et-soft-nav) .reveal {
+    animation: fadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @keyframes fadeUp {
