@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { copy, otherLang, type Lang } from '../i18n/ui';
@@ -77,37 +78,71 @@ const altAbsoluteUrl = Astro.site
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      />
+    </noscript>
 
     <title>{pageTitle}</title>
+    <ClientRouter fallback="swap" />
 
     <script is:inline>
       (() => {
-        try {
-          const savedTheme = localStorage.getItem('et-theme');
-          const prefersDark =
-            window.matchMedia &&
-            window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const theme = savedTheme || (prefersDark ? 'dark' : 'light');
-          document.documentElement.dataset.theme = theme;
+        const applyPreferences = (doc) => {
+          try {
+            const savedTheme = localStorage.getItem('et-theme');
+            const prefersDark =
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches;
+            doc.documentElement.dataset.theme = savedTheme || (prefersDark ? 'dark' : 'light');
 
-          const savedSize = localStorage.getItem('et-font-size');
-          if (savedSize === 'sm' || savedSize === 'md' || savedSize === 'lg') {
-            document.documentElement.dataset.fontSize = savedSize;
-          }
-        } catch {}
+            const savedSize = localStorage.getItem('et-font-size');
+            if (savedSize === 'sm' || savedSize === 'md' || savedSize === 'lg') {
+              doc.documentElement.dataset.fontSize = savedSize;
+            }
+          } catch {}
+        };
+
+        applyPreferences(document);
+
+        if (!window.__etSwapBound) {
+          window.__etSwapBound = true;
+          document.addEventListener('astro:before-swap', (event) => {
+            if (window.__etCleanupProgress) {
+              window.__etCleanupProgress();
+              window.__etCleanupProgress = null;
+            }
+            event.newDocument.documentElement.dataset.theme =
+              document.documentElement.dataset.theme;
+            event.newDocument.documentElement.dataset.fontSize =
+              document.documentElement.dataset.fontSize;
+          });
+        }
       })();
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">{t.controls.skipToContent}</a>
-    {showProgress && <div class="reading-progress" id="reading-progress" aria-hidden="true" />}
+    {showProgress && (
+      <div
+        class="reading-progress"
+        id="reading-progress"
+        aria-hidden="true"
+        transition:name="reading-progress"
+        transition:animate="none"
+      />
+    )}
 
     <Header lang={lang} active={active} alternateHref={resolvedAlternate} />
 
-    <main id="main-content">
+    <main id="main-content" transition:name="page-main">
       <div class="container">
         <slot />
       </div>
@@ -117,61 +152,89 @@ const altAbsoluteUrl = Astro.site
 
     <script is:inline>
       (() => {
-        const themeBtn = document.getElementById('theme-toggle');
-        const sizeBtn = document.getElementById('font-size-toggle');
         const sizes = ['sm', 'md', 'lg'];
         const sizeLabels = { sm: 'A−', md: 'A', lg: 'A+' };
 
-        const syncThemeLabel = () => {
-          if (!themeBtn) return;
-          const isDark = document.documentElement.dataset.theme === 'dark';
-          themeBtn.textContent = isDark ? '☀' : '◐';
-          themeBtn.setAttribute('aria-pressed', String(isDark));
-        };
+        const initControls = () => {
+          const themeBtn = document.getElementById('theme-toggle');
+          const sizeBtn = document.getElementById('font-size-toggle');
 
-        const syncSizeLabel = () => {
-          if (!sizeBtn) return;
-          const current = document.documentElement.dataset.fontSize || 'md';
-          sizeBtn.textContent = sizeLabels[current] || 'A';
-        };
-
-        syncThemeLabel();
-        syncSizeLabel();
-
-        if (themeBtn) {
-          themeBtn.addEventListener('click', () => {
-            const next =
-              document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-            document.documentElement.dataset.theme = next;
-            try {
-              localStorage.setItem('et-theme', next);
-            } catch {}
-            syncThemeLabel();
-          });
-        }
-
-        if (sizeBtn) {
-          sizeBtn.addEventListener('click', () => {
-            const current = document.documentElement.dataset.fontSize || 'md';
-            const next = sizes[(sizes.indexOf(current) + 1) % sizes.length];
-            document.documentElement.dataset.fontSize = next;
-            try {
-              localStorage.setItem('et-font-size', next);
-            } catch {}
-            syncSizeLabel();
-          });
-        }
-
-        const progressBar = document.getElementById('reading-progress');
-        if (progressBar) {
-          const updateProgress = () => {
-            const doc = document.documentElement;
-            const max = doc.scrollHeight - doc.clientHeight;
-            const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
-            progressBar.style.width = `${pct}%`;
+          const syncThemeLabel = () => {
+            if (!themeBtn) return;
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            themeBtn.textContent = isDark ? '☀' : '◐';
+            themeBtn.setAttribute('aria-pressed', String(isDark));
           };
-          window.addEventListener('scroll', updateProgress, { passive: true });
-          updateProgress();
+
+          const syncSizeLabel = () => {
+            if (!sizeBtn) return;
+            const current = document.documentElement.dataset.fontSize || 'md';
+            sizeBtn.textContent = sizeLabels[current] || 'A';
+          };
+
+          syncThemeLabel();
+          syncSizeLabel();
+
+          if (themeBtn && themeBtn.dataset.bound !== 'true') {
+            themeBtn.dataset.bound = 'true';
+            themeBtn.addEventListener('click', () => {
+              const next =
+                document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+              document.documentElement.dataset.theme = next;
+              try {
+                localStorage.setItem('et-theme', next);
+              } catch {}
+              syncThemeLabel();
+            });
+          }
+
+          if (sizeBtn && sizeBtn.dataset.bound !== 'true') {
+            sizeBtn.dataset.bound = 'true';
+            sizeBtn.addEventListener('click', () => {
+              const current = document.documentElement.dataset.fontSize || 'md';
+              const next = sizes[(sizes.indexOf(current) + 1) % sizes.length];
+              document.documentElement.dataset.fontSize = next;
+              try {
+                localStorage.setItem('et-font-size', next);
+              } catch {}
+              syncSizeLabel();
+            });
+          }
+
+          if (window.__etCleanupProgress) {
+            window.__etCleanupProgress();
+            window.__etCleanupProgress = null;
+          }
+
+          const progressBar = document.getElementById('reading-progress');
+          if (progressBar) {
+            let ticking = false;
+            const updateProgress = () => {
+              const doc = document.documentElement;
+              const max = doc.scrollHeight - doc.clientHeight;
+              const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+              progressBar.style.transform = `scaleX(${ratio})`;
+              ticking = false;
+            };
+            const onScroll = () => {
+              if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(updateProgress);
+              }
+            };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.__etCleanupProgress = () => {
+              window.removeEventListener('scroll', onScroll);
+            };
+            updateProgress();
+          }
+        };
+
+        if (!window.__etLoadBound) {
+          window.__etLoadBound = true;
+          document.addEventListener('astro:page-load', initControls);
+        } else {
+          initControls();
         }
       })();
     </script>

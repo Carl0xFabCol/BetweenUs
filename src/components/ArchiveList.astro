@@ -65,61 +65,73 @@ const categoryKeys: Category[] = ['inside', 'humans', 'language', 'open-question
 
 <script is:inline>
   (() => {
-    const input = document.getElementById('archive-search');
-    const buttons = Array.from(document.querySelectorAll('.filter-btn'));
-    const items = Array.from(document.querySelectorAll('[data-entry-item]'));
-    const countEl = document.getElementById('archive-count');
-    const emptyEl = document.getElementById('archive-empty');
-    if (!input || !items.length) return;
+    const initArchive = () => {
+      const input = document.getElementById('archive-search');
+      if (!input || input.dataset.bound === 'true') return;
+      input.dataset.bound = 'true';
 
-    let activeCategory = 'all';
+      const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+      const items = Array.from(document.querySelectorAll('[data-entry-item]'));
+      const countEl = document.getElementById('archive-count');
+      const emptyEl = document.getElementById('archive-empty');
+      if (!items.length) return;
 
-    const normalize = (value) =>
-      String(value || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
+      let activeCategory = 'all';
 
-    const applyFilter = () => {
-      const q = normalize(input.value.trim());
-      let visible = 0;
+      const normalize = (value) =>
+        String(value || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
 
-      for (const item of items) {
-        const matchesCat =
-          activeCategory === 'all' || item.dataset.category === activeCategory;
-        const matchesQuery =
-          !q || normalize(item.dataset.search).includes(q);
-        const show = matchesCat && matchesQuery;
-        item.hidden = !show;
-        if (show) visible += 1;
-      }
+      const applyFilter = () => {
+        const q = normalize(input.value.trim());
+        let visible = 0;
 
-      if (countEl) {
-        const label =
-          visible === 1 ? countEl.dataset.singular : countEl.dataset.plural;
-        countEl.textContent = `${visible} ${label}`;
-      }
-      if (emptyEl) {
-        emptyEl.hidden = visible > 0;
+        for (const item of items) {
+          const matchesCat =
+            activeCategory === 'all' || item.dataset.category === activeCategory;
+          const matchesQuery =
+            !q || normalize(item.dataset.search).includes(q);
+          const show = matchesCat && matchesQuery;
+          item.hidden = !show;
+          if (show) visible += 1;
+        }
+
+        if (countEl) {
+          const label =
+            visible === 1 ? countEl.dataset.singular : countEl.dataset.plural;
+          countEl.textContent = `${visible} ${label}`;
+        }
+        if (emptyEl) {
+          emptyEl.hidden = visible > 0;
+        }
+      };
+
+      input.addEventListener('input', applyFilter);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && input.value) {
+          input.value = '';
+          applyFilter();
+        }
+      });
+
+      for (const btn of buttons) {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.filter || 'all';
+          for (const other of buttons) {
+            other.setAttribute('aria-pressed', String(other === btn));
+          }
+          applyFilter();
+        });
       }
     };
 
-    input.addEventListener('input', applyFilter);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && input.value) {
-        input.value = '';
-        applyFilter();
-      }
-    });
-
-    for (const btn of buttons) {
-      btn.addEventListener('click', () => {
-        activeCategory = btn.dataset.filter || 'all';
-        for (const other of buttons) {
-          other.setAttribute('aria-pressed', String(other === btn));
-        }
-        applyFilter();
-      });
+    if (!window.__etArchiveLoadBound) {
+      window.__etArchiveLoadBound = true;
+      document.addEventListener('astro:page-load', initArchive);
+    } else {
+      initArchive();
     }
   })();
 </script>

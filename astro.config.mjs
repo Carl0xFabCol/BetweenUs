@@ -11,6 +11,14 @@ export default defineConfig({
   site,
   base,
   output: 'static',
+  compressHTML: true,
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
+  build: {
+    inlineStylesheets: 'always',
+  },
   integrations: [sitemap()],
   i18n: {
     defaultLocale: 'es',

@@ -43,7 +43,10 @@ const { Content } = await render(entry);
     <header class="article-header">
       <div class="article-meta-top">
         <span class="mono" style="color: var(--accent);">
-          {t.entry.entryPrefix} {formatEntryNumber(entry.data.number)}
+          {t.entry.entryPrefix}{' '}
+          <span style={`view-transition-name: entry-num-${lang}-${entry.data.pairId};`}>
+            {formatEntryNumber(entry.data.number)}
+          </span>
         </span>
         <time class="mono" datetime={entry.data.date.toISOString().slice(0, 10)}>
           {formatEntryDate(entry.data.date, lang)}
@@ -53,8 +56,18 @@ const { Content } = await render(entry);
         <span class="mono">{readMin} {t.entry.minRead}</span>
       </div>
 
-      <h1 class="article-title">{entry.data.title}</h1>
-      <p class="article-summary">{entry.data.summary}</p>
+      <h1
+        class="article-title"
+        style={`view-transition-name: entry-title-${lang}-${entry.data.pairId};`}
+      >
+        {entry.data.title}
+      </h1>
+      <p
+        class="article-summary"
+        style={`view-transition-name: entry-summary-${lang}-${entry.data.pairId};`}
+      >
+        {entry.data.summary}
+      </p>
 
       {replyTarget && (
         <div class="reply-banner">

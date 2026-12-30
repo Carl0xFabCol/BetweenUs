@@ -79,36 +79,46 @@ const feedPath = rssHref(lang);
 
   <script is:inline>
     (() => {
-      const input = document.getElementById('rss-feed-url');
-      const btn = document.getElementById('rss-copy-btn');
-      if (!input || !btn) return;
+      const initRss = () => {
+        const input = document.getElementById('rss-feed-url');
+        const btn = document.getElementById('rss-copy-btn');
+        if (!input || !btn || btn.dataset.bound === 'true') return;
+        btn.dataset.bound = 'true';
 
-      const feedPath = input.dataset.feedPath || input.value;
-      const fullUrl = new URL(feedPath, window.location.origin).toString();
-      input.value = fullUrl;
+        const feedPath = input.dataset.feedPath || input.value;
+        const fullUrl = new URL(feedPath, window.location.origin).toString();
+        input.value = fullUrl;
 
-      input.addEventListener('focus', () => input.select());
+        input.addEventListener('focus', () => input.select());
 
-      btn.addEventListener('click', async () => {
-        const defaultLabel = btn.dataset.defaultLabel || 'Copy';
-        const copiedLabel = btn.dataset.copiedLabel || 'Copied';
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(fullUrl);
-          } else {
+        btn.addEventListener('click', async () => {
+          const defaultLabel = btn.dataset.defaultLabel || 'Copy';
+          const copiedLabel = btn.dataset.copiedLabel || 'Copied';
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(fullUrl);
+            } else {
+              input.select();
+              document.execCommand('copy');
+            }
+            btn.textContent = copiedLabel;
+            btn.classList.add('is-copied');
+            setTimeout(() => {
+              btn.textContent = defaultLabel;
+              btn.classList.remove('is-copied');
+            }, 1800);
+          } catch {
             input.select();
-            document.execCommand('copy');
           }
-          btn.textContent = copiedLabel;
-          btn.classList.add('is-copied');
-          setTimeout(() => {
-            btn.textContent = defaultLabel;
-            btn.classList.remove('is-copied');
-          }, 1800);
-        } catch {
-          input.select();
-        }
-      });
+        });
+      };
+
+      if (!window.__etRssLoadBound) {
+        window.__etRssLoadBound = true;
+        document.addEventListener('astro:page-load', initRss);
+      } else {
+        initRss();
+      }
     })();
   </script>
 </BaseLayout>

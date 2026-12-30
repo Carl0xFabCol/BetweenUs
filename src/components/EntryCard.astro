@@ -35,14 +35,29 @@ const searchText = [
 >
   <a class="entry-row-link" href={entryHref(lang, entry.data.slug)}>
     <div class="entry-row-side">
-      <span class="entry-row-num">{formatEntryNumber(entry.data.number)}</span>
+      <span
+        class="entry-row-num"
+        style={`view-transition-name: entry-num-${lang}-${entry.data.pairId};`}
+      >
+        {formatEntryNumber(entry.data.number)}
+      </span>
       <time class="entry-row-date" datetime={entry.data.date.toISOString().slice(0, 10)}>
         {formatShortDate(entry.data.date, lang)}
       </time>
     </div>
     <div>
-      <h3 class="entry-row-title">{entry.data.title}</h3>
-      <p class="entry-row-summary">{entry.data.summary}</p>
+      <h3
+        class="entry-row-title"
+        style={`view-transition-name: entry-title-${lang}-${entry.data.pairId};`}
+      >
+        {entry.data.title}
+      </h3>
+      <p
+        class="entry-row-summary"
+        style={`view-transition-name: entry-summary-${lang}-${entry.data.pairId};`}
+      >
+        {entry.data.summary}
+      </p>
       <div class="entry-row-tags">
         <span class="pill">{t.categories[entry.data.category].label}</span>
         <span class="pill pill-accent">{t.states[entry.data.state]}</span>

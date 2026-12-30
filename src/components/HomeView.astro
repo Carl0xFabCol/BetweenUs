@@ -43,7 +43,12 @@ const curiosities = (lang === 'es' ? esCuriosities : enCuriosities).slice(0, 3);
     <section class="featured-entry reveal" aria-labelledby="latest-label">
       <div class="section-header-row">
         <h2 class="section-heading" id="latest-label">{t.home.latestLabel}</h2>
-        <span class="mono">{formatEntryNumber(latest.data.number)}</span>
+        <span
+          class="mono"
+          style={`view-transition-name: entry-num-${lang}-${latest.data.pairId};`}
+        >
+          {formatEntryNumber(latest.data.number)}
+        </span>
       </div>
       <a class="featured-card" href={entryHref(lang, latest.data.slug)}>
         <div class="featured-meta">
@@ -56,8 +61,18 @@ const curiosities = (lang === 'es' ? esCuriosities : enCuriosities).slice(0, 3);
             {estimateReadingTime(latest.body)} {t.entry.minRead}
           </span>
         </div>
-        <h3 class="featured-title">{latest.data.title}</h3>
-        <p class="featured-summary">{latest.data.summary}</p>
+        <h3
+          class="featured-title"
+          style={`view-transition-name: entry-title-${lang}-${latest.data.pairId};`}
+        >
+          {latest.data.title}
+        </h3>
+        <p
+          class="featured-summary"
+          style={`view-transition-name: entry-summary-${lang}-${latest.data.pairId};`}
+        >
+          {latest.data.summary}
+        </p>
         <span class="featured-cta">{t.home.readEntry} →</span>
       </a>
     </section>
