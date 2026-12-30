@@ -162,39 +162,90 @@ ${curiosityTitles}
 
 Write today's bilingual entry now. Surprise yourself with a fresh angle.`;
 
-console.log(`Generating entry #${paddedNum} for ${today} using ${model}...`);
+const fallbackModels = (
+  process.env.GEMINI_FALLBACK_MODELS || 'gemini-flash-lite-latest,gemini-flash-latest'
+)
+  .split(',')
+  .map((m) => m.trim())
+  .filter(Boolean);
+const candidateModels = [...new Set([model, ...fallbackModels])];
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+async function generateWithRetry() {
+  let lastError = 'Unknown error';
+  for (const currentModel of candidateModels) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(currentModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      console.log(`Generating entry #${paddedNum} for ${today} using ${currentModel} (attempt ${attempt}/3)...`);
+      let response;
+      try {
+        response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: {
+              temperature: 0.9,
+              responseMimeType: 'application/json',
+            },
+          }),
+        });
+      } catch (err) {
+        lastError = `Network error on ${currentModel}: ${err.message}`;
+        console.warn(lastError);
+        if (attempt < 3) await sleep(attempt * 3000);
+        continue;
+      }
 
-const response = await fetch(endpoint, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    systemInstruction: { parts: [{ text: systemPrompt }] },
-    contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-    generationConfig: {
-      temperature: 0.9,
-      responseMimeType: 'application/json',
-    },
-  }),
-});
+      if (response.ok) {
+        return { payload: await response.json(), usedModel: currentModel };
+      }
 
-if (!response.ok) {
-  const errText = await response.text();
-  console.error(`Gemini API error (${response.status}): ${errText}`);
-  process.exit(1);
+      const errText = await response.text();
+      lastError = `Gemini API error (${response.status}) on ${currentModel}: ${errText}`;
+      console.warn(lastError);
+
+      // Skip immediately to the next model if this model does not exist
+      if (response.status === 404) break;
+      if (!RETRYABLE_STATUS.has(response.status)) {
+        throw new Error(lastError);
+      }
+      if (attempt < 3) {
+        const delayMs = attempt === 1 ? 3000 : 8000;
+        console.log(`Temporary error; retrying in ${delayMs / 1000}s...`);
+        await sleep(delayMs);
+      }
+    }
+  }
+  throw new Error(lastError);
 }
 
-const payload = await response.json();
+let payload;
+let usedModel;
+try {
+  ({ payload, usedModel } = await generateWithRetry());
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
+console.log(`Generated successfully using ${usedModel}.`);
+
 const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
 if (!rawText) {
   console.error('Gemini API returned an empty response:', JSON.stringify(payload, null, 2));
   process.exit(1);
 }
 
+const cleanedJson = rawText
+  .trim()
+  .replace(/^```(?:json)?\s*/i, '')
+  .replace(/\s*```$/, '');
+
 let entry;
 try {
-  entry = JSON.parse(rawText);
+  entry = JSON.parse(cleanedJson);
 } catch (err) {
   console.error('Failed to parse model JSON output:', err.message);
   console.error(rawText);
