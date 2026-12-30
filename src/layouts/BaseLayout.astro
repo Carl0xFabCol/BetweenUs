@@ -124,7 +124,6 @@ const altAbsoluteUrl = Astro.site
               document.documentElement.dataset.theme;
             event.newDocument.documentElement.dataset.fontSize =
               document.documentElement.dataset.fontSize;
-            event.newDocument.documentElement.classList.add('et-soft-nav');
           });
         }
       })();
@@ -137,14 +136,12 @@ const altAbsoluteUrl = Astro.site
         class="reading-progress"
         id="reading-progress"
         aria-hidden="true"
-        transition:name="reading-progress"
-        transition:animate="none"
       />
     )}
 
     <Header lang={lang} active={active} alternateHref={resolvedAlternate} />
 
-    <main id="main-content" transition:name="page-main">
+    <main id="main-content">
       <div class="container">
         <slot />
       </div>

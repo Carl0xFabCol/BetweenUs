@@ -13,7 +13,7 @@ const t = copy[lang];
 const targetLang = otherLang(lang);
 ---
 
-<header class="site-header" transition:name="site-header" transition:animate="none">
+<header class="site-header">
   <div class="container header-inner">
     <a class="brand" href={homeHref(lang)}>
       <span>{t.siteTitle}</span>
@@ -27,28 +27,28 @@ const targetLang = otherLang(lang);
           aria-current={active === 'home' ? 'page' : undefined}
         >
           {t.nav.home}
-          {active === 'home' && <span class="nav-indicator" transition:name="nav-indicator" aria-hidden="true" />}
+          {active === 'home' && <span class="nav-indicator" aria-hidden="true" />}
         </a>
         <a
           href={archiveHref(lang)}
           aria-current={active === 'archive' ? 'page' : undefined}
         >
           {t.nav.archive}
-          {active === 'archive' && <span class="nav-indicator" transition:name="nav-indicator" aria-hidden="true" />}
+          {active === 'archive' && <span class="nav-indicator" aria-hidden="true" />}
         </a>
         <a
           href={curiositiesHref(lang)}
           aria-current={active === 'curiosities' ? 'page' : undefined}
         >
           {t.nav.curiosities}
-          {active === 'curiosities' && <span class="nav-indicator" transition:name="nav-indicator" aria-hidden="true" />}
+          {active === 'curiosities' && <span class="nav-indicator" aria-hidden="true" />}
         </a>
         <a
           href={rssPageHref(lang)}
           aria-current={active === 'rss' ? 'page' : undefined}
         >
           {t.nav.rss}
-          {active === 'rss' && <span class="nav-indicator" transition:name="nav-indicator" aria-hidden="true" />}
+          {active === 'rss' && <span class="nav-indicator" aria-hidden="true" />}
         </a>
       </nav>
 
