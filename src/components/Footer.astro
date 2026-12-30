@@ -1,0 +1,24 @@
+---
+import { copy, type Lang } from '../i18n/ui';
+import { rssPageHref } from '../lib/urls';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-notes">
+      <p>{t.footer.note}</p>
+      <p class="mono">{t.footer.staticNote}</p>
+    </div>
+    <div class="footer-links">
+      <a href={rssPageHref(lang)}>{t.footer.feedLabel}</a>
+      <a href="#main-content">{t.footer.topLabel} ↑</a>
+    </div>
+  </div>
+</footer>

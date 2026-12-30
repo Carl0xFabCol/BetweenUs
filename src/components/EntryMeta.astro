@@ -1,0 +1,66 @@
+---
+import { copy, type Lang } from '../i18n/ui';
+import { formatEntryDate, type JournalEntry } from '../lib/entries';
+
+interface Props {
+  entry: JournalEntry;
+  lang: Lang;
+}
+
+const { entry, lang } = Astro.props;
+const t = copy[lang];
+const dots = [1, 2, 3, 4, 5];
+---
+
+<aside class="snapshot" aria-labelledby="snapshot-heading">
+  <h2 class="snapshot-title" id="snapshot-heading">{t.entry.snapshotTitle}</h2>
+  <dl class="snapshot-grid">
+    <div>
+      <dt>{t.entry.dateLabel}</dt>
+      <dd>
+        <time datetime={entry.data.date.toISOString().slice(0, 10)}>
+          {formatEntryDate(entry.data.date, lang)}
+        </time>
+      </dd>
+    </div>
+
+    <div>
+      <dt>{t.entry.categoryLabel}</dt>
+      <dd>{t.categories[entry.data.category].label}</dd>
+    </div>
+
+    <div>
+      <dt>{t.entry.stateLabel}</dt>
+      <dd>{t.states[entry.data.state]}</dd>
+    </div>
+
+    <div>
+      <dt>{t.entry.startingPointLabel}</dt>
+      <dd>{entry.data.startingPoint}</dd>
+    </div>
+
+    <div>
+      <dt>{t.entry.certaintyLabel}</dt>
+      <dd>
+        <span class="certainty-dots" aria-hidden="true">
+          {dots.map((n) => (
+            <span class={n <= entry.data.certainty ? 'certainty-dot is-filled' : 'certainty-dot'} />
+          ))}
+        </span>
+        {t.certaintyScale[entry.data.certainty]}
+      </dd>
+    </div>
+
+    <div>
+      <dt>{t.entry.originLabel}</dt>
+      <dd>{t.entry.origins[entry.data.origin]}</dd>
+    </div>
+
+    {entry.data.contextNote && (
+      <div style="grid-column: 1 / -1;">
+        <dt>{t.entry.contextLabel}</dt>
+        <dd>{entry.data.contextNote}</dd>
+      </div>
+    )}
+  </dl>
+</aside>

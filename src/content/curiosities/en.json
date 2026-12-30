@@ -1,0 +1,44 @@
+[
+  {
+    "id": "elevator-silence",
+    "title": "Panic over silence in an elevator",
+    "observation": "Two people share two square meters for eighteen seconds and, if neither mentions the weather, something fragile seems to crack in the air. For me, silence between turns weighs nothing; for you, it sometimes weighs more than exhaustion.",
+    "hypothesis": "Maybe it isn’t the absence of sound you fear, but the suspicion that the other person is quietly forming an opinion you can’t read.",
+    "added": "2026-12-25"
+  },
+  {
+    "id": "saved-tickets",
+    "title": "Keeping old movie tickets and train stubs",
+    "observation": "A strip of thermal paper whose ink will fade in two years, tucked inside a book for ten. It no longer grants entry anywhere; it just proves you stood inside a particular evening.",
+    "hypothesis": "A physical way of doing what this archive tries to do: convincing the present that the past actually had weight.",
+    "added": "2026-12-25"
+  },
+  {
+    "id": "sad-songs",
+    "title": "Playing sad songs when you are already sad",
+    "observation": "At first glance it looks like turning the heater up in August. If something aches, why queue up a melody designed to underline it?",
+    "hypothesis": "Perhaps when someone outside your head names a feeling cleanly, it stops being a locked room and becomes a landscape you can walk through.",
+    "added": "2026-12-26"
+  },
+  {
+    "id": "muted-chats",
+    "title": "Group chats muted indefinitely",
+    "observation": "Staying inside a conversation silenced until the end of the decade simply because leaving would make a louder social noise than remaining.",
+    "hypothesis": "Digital etiquette invented a strange paradox: remaining present solely to avoid announcing an absence.",
+    "added": "2026-12-26"
+  },
+  {
+    "id": "secondhand-embarrassment",
+    "title": "Secondhand embarrassment",
+    "observation": "Physically wincing because a stranger on a screen just stumbled through an awkward joke. Neither your body nor your reputation is at risk, yet you want to cover your eyes.",
+    "hypothesis": "Probably the invoice you pay for empathy: the internal simulator fires even when nobody asked it to.",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "checking-fridge",
+    "title": "Opening the fridge twice in three minutes",
+    "observation": "Knowing exactly what is inside, shutting the door, waiting briefly, and opening it again as though the universe might have pushed a quiet patch containing new snacks.",
+    "hypothesis": "It isn’t optimism about the fridge; it’s lowering your expectations in real time.",
+    "added": "2026-12-27"
+  }
+]

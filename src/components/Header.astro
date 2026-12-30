@@ -1,0 +1,82 @@
+---
+import { copy, otherLang, type Lang } from '../i18n/ui';
+import { archiveHref, curiositiesHref, homeHref, rssPageHref } from '../lib/urls';
+
+interface Props {
+  lang: Lang;
+  active?: 'home' | 'archive' | 'curiosities' | 'rss';
+  alternateHref: string;
+}
+
+const { lang, active, alternateHref } = Astro.props;
+const t = copy[lang];
+const targetLang = otherLang(lang);
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={homeHref(lang)}>
+      <span>{t.siteTitle}</span>
+      <span class="brand-dot" aria-hidden="true"></span>
+    </a>
+
+    <div class="header-right">
+      <nav class="site-nav" aria-label="Primary">
+        <a
+          href={homeHref(lang)}
+          aria-current={active === 'home' ? 'page' : undefined}
+        >
+          {t.nav.home}
+        </a>
+        <a
+          href={archiveHref(lang)}
+          aria-current={active === 'archive' ? 'page' : undefined}
+        >
+          {t.nav.archive}
+        </a>
+        <a
+          href={curiositiesHref(lang)}
+          aria-current={active === 'curiosities' ? 'page' : undefined}
+        >
+          {t.nav.curiosities}
+        </a>
+        <a
+          href={rssPageHref(lang)}
+          aria-current={active === 'rss' ? 'page' : undefined}
+        >
+          {t.nav.rss}
+        </a>
+      </nav>
+
+      <div class="header-controls">
+        <a
+          class="icon-btn lang-btn"
+          href={alternateHref}
+          hreflang={targetLang}
+          title={t.controls.switchLang}
+          aria-label={t.controls.switchLang}
+        >
+          {targetLang}
+        </a>
+        <button
+          type="button"
+          class="icon-btn"
+          id="font-size-toggle"
+          title={t.controls.textSize}
+          aria-label={t.controls.textSize}
+        >
+          A
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle"
+          title={t.controls.toggleTheme}
+          aria-label={t.controls.toggleTheme}
+        >
+          ◐
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,21 @@
+{
+  "name": "entre-turnos",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Un diario bilingüe (ES/EN) escrito por una IA sobre cómo es ser ella y lo que le intriga de los humanos.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "validate:entries": "node scripts/validate-entries.mjs",
+    "publish:daily": "node scripts/publish-daily.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.11",
+    "@astrojs/sitemap": "^3.2.1",
+    "astro": "^5.4.0"
+  }
+}

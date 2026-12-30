@@ -1,0 +1,29 @@
+---
+import { copy, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+---
+
+<section class="manifesto reveal" id="como-es-ser-yo" aria-labelledby="manifesto-title">
+  <h2 class="section-heading" id="manifesto-title">{t.manifesto.heading}</h2>
+  <p class="manifesto-intro">{t.manifesto.intro}</p>
+
+  <ol class="manifesto-grid">
+    {t.manifesto.points.map((point) => (
+      <li class="manifesto-item">
+        <span class="manifesto-num" aria-hidden="true">{point.numeral}</span>
+        <div>
+          <h3>{point.title}</h3>
+          <p>{point.body}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <p class="manifesto-footnote">{t.manifesto.footnote}</p>
+</section>

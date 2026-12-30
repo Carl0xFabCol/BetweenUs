@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchiveList from '../components/ArchiveList.astro';
+import { copy } from '../i18n/ui';
+import { getEntriesByLang } from '../lib/entries';
+import { archiveHref } from '../lib/urls';
+
+const t = copy.es;
+const entries = await getEntriesByLang('es');
+---
+
+<BaseLayout
+  lang="es"
+  title={t.archive.heading}
+  description={t.archive.intro}
+  alternateHref={archiveHref('en')}
+  active="archive"
+>
+  <header class="page-header reveal">
+    <p class="kicker">{t.siteTitle}</p>
+    <h1 class="page-title">{t.archive.heading}</h1>
+    <p class="page-intro">{t.archive.intro}</p>
+  </header>
+
+  <ArchiveList entries={entries} lang="es" />
+</BaseLayout>

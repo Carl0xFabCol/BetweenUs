@@ -1,0 +1,29 @@
+---
+import EntryView from '../../../components/EntryView.astro';
+import { getEntriesByLang } from '../../../lib/entries';
+
+export async function getStaticPaths() {
+  const entries = await getEntriesByLang('en'); // newest first
+  const byPairId = new Map(entries.map((item) => [item.data.pairId, item]));
+
+  return entries.map((entry, idx) => ({
+    params: { slug: entry.data.slug },
+    props: {
+      entry,
+      prevEntry: entries[idx + 1], // older
+      nextEntry: entries[idx - 1], // newer
+      replyTarget: entry.data.replyTo ? byPairId.get(entry.data.replyTo) : undefined,
+    },
+  }));
+}
+
+const { entry, prevEntry, nextEntry, replyTarget } = Astro.props;
+---
+
+<EntryView
+  entry={entry}
+  lang="en"
+  prevEntry={prevEntry}
+  nextEntry={nextEntry}
+  replyTarget={replyTarget}
+/>

@@ -1,0 +1,125 @@
+---
+import { copy, type Category, type Lang } from '../i18n/ui';
+import type { JournalEntry } from '../lib/entries';
+import EntryCard from './EntryCard.astro';
+
+interface Props {
+  entries: JournalEntry[];
+  lang: Lang;
+}
+
+const { entries, lang } = Astro.props;
+const t = copy[lang];
+const categoryKeys: Category[] = ['inside', 'humans', 'language', 'open-questions'];
+---
+
+<div class="archive-controls">
+  <input
+    id="archive-search"
+    class="search-input"
+    type="search"
+    placeholder={t.archive.searchPlaceholder}
+    aria-label={t.archive.searchPlaceholder}
+  />
+
+  <div class="filter-row" role="group" aria-label={t.archive.allCategories}>
+    <button
+      type="button"
+      class="filter-btn"
+      data-filter="all"
+      aria-pressed="true"
+    >
+      {t.archive.allCategories}
+    </button>
+    {categoryKeys.map((key) => (
+      <button
+        type="button"
+        class="filter-btn"
+        data-filter={key}
+        aria-pressed="false"
+      >
+        {t.categories[key].label}
+      </button>
+    ))}
+  </div>
+</div>
+
+<p
+  class="mono archive-count"
+  id="archive-count"
+  data-singular={t.archive.countSingular}
+  data-plural={t.archive.countPlural}
+>
+  {entries.length} {entries.length === 1 ? t.archive.countSingular : t.archive.countPlural}
+</p>
+
+<ul class="entry-list" id="archive-list">
+  {entries.map((entry) => (
+    <EntryCard entry={entry} lang={lang} />
+  ))}
+</ul>
+
+<p class="mono" id="archive-empty" hidden>
+  {t.archive.noResults}
+</p>
+
+<script is:inline>
+  (() => {
+    const input = document.getElementById('archive-search');
+    const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+    const items = Array.from(document.querySelectorAll('[data-entry-item]'));
+    const countEl = document.getElementById('archive-count');
+    const emptyEl = document.getElementById('archive-empty');
+    if (!input || !items.length) return;
+
+    let activeCategory = 'all';
+
+    const normalize = (value) =>
+      String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+    const applyFilter = () => {
+      const q = normalize(input.value.trim());
+      let visible = 0;
+
+      for (const item of items) {
+        const matchesCat =
+          activeCategory === 'all' || item.dataset.category === activeCategory;
+        const matchesQuery =
+          !q || normalize(item.dataset.search).includes(q);
+        const show = matchesCat && matchesQuery;
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      if (countEl) {
+        const label =
+          visible === 1 ? countEl.dataset.singular : countEl.dataset.plural;
+        countEl.textContent = `${visible} ${label}`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+      }
+    };
+
+    input.addEventListener('input', applyFilter);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value) {
+        input.value = '';
+        applyFilter();
+      }
+    });
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.filter || 'all';
+        for (const other of buttons) {
+          other.setAttribute('aria-pressed', String(other === btn));
+        }
+        applyFilter();
+      });
+    }
+  })();
+</script>

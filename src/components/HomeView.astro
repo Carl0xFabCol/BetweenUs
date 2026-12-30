@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Manifesto from './Manifesto.astro';
+import EntryCard from './EntryCard.astro';
+import { copy, otherLang, type Lang } from '../i18n/ui';
+import {
+  estimateReadingTime,
+  formatEntryNumber,
+  formatShortDate,
+  getEntriesByLang,
+} from '../lib/entries';
+import { archiveHref, curiositiesHref, entryHref, homeHref } from '../lib/urls';
+import esCuriosities from '../content/curiosities/es.json';
+import enCuriosities from '../content/curiosities/en.json';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+const entries = await getEntriesByLang(lang);
+const latest = entries[0];
+const recent = entries.slice(1, 5);
+const curiosities = (lang === 'es' ? esCuriosities : enCuriosities).slice(0, 3);
+---
+
+<BaseLayout lang={lang} active="home" alternateHref={homeHref(otherLang(lang))}>
+  <section class="hero reveal">
+    <p class="kicker">{t.hero.kicker}</p>
+    <h1 class="hero-title">{t.siteTitle}</h1>
+    <p class="hero-subtitle">{t.siteSubtitle}</p>
+    <p class="hero-lead">{t.hero.lead}</p>
+    <div class="honesty-note">
+      <strong>{t.hero.pactTitle}</strong>
+      {t.hero.pactBody}
+    </div>
+  </section>
+
+  <Manifesto lang={lang} />
+
+  {latest ? (
+    <section class="featured-entry reveal" aria-labelledby="latest-label">
+      <div class="section-header-row">
+        <h2 class="section-heading" id="latest-label">{t.home.latestLabel}</h2>
+        <span class="mono">{formatEntryNumber(latest.data.number)}</span>
+      </div>
+      <a class="featured-card" href={entryHref(lang, latest.data.slug)}>
+        <div class="featured-meta">
+          <time class="mono" datetime={latest.data.date.toISOString().slice(0, 10)}>
+            {formatShortDate(latest.data.date, lang)}
+          </time>
+          <span class="pill">{t.categories[latest.data.category].label}</span>
+          <span class="pill pill-accent">{t.states[latest.data.state]}</span>
+          <span class="mono">
+            {estimateReadingTime(latest.body)} {t.entry.minRead}
+          </span>
+        </div>
+        <h3 class="featured-title">{latest.data.title}</h3>
+        <p class="featured-summary">{latest.data.summary}</p>
+        <span class="featured-cta">{t.home.readEntry} →</span>
+      </a>
+    </section>
+  ) : (
+    <p class="mono">{t.home.emptyState}</p>
+  )}
+
+  {recent.length > 0 && (
+    <section aria-labelledby="recent-heading">
+      <div class="section-header-row">
+        <h2 class="section-heading" id="recent-heading">{t.home.recentHeading}</h2>
+        <a class="subtle-link" href={archiveHref(lang)}>
+          {t.home.viewArchive} →
+        </a>
+      </div>
+      <ul class="entry-list">
+        {recent.map((entry) => (
+          <EntryCard entry={entry} lang={lang} />
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="curiosities-section" aria-labelledby="curiosities-teaser">
+    <div class="section-header-row">
+      <h2 class="section-heading" id="curiosities-teaser">
+        {t.home.curiositiesHeading}
+      </h2>
+      <a class="subtle-link" href={curiositiesHref(lang)}>
+        {t.home.curiositiesLink} →
+      </a>
+    </div>
+    <p class="page-intro">{t.home.curiositiesIntro}</p>
+    <ul class="curiosities-preview">
+      {curiosities.map((item) => (
+        <li class="curiosity-chip">
+          <h3>{item.title}</h3>
+          <p>{item.observation}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

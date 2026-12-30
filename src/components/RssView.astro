@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EntryCard from './EntryCard.astro';
+import { copy, otherLang, type Lang } from '../i18n/ui';
+import { getEntriesByLang } from '../lib/entries';
+import { rssHref, rssPageHref } from '../lib/urls';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+const entries = await getEntriesByLang(lang);
+const feedPath = rssHref(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={t.rssPage.heading}
+  description={t.rssPage.intro}
+  alternateHref={rssPageHref(otherLang(lang))}
+  active="rss"
+>
+  <header class="page-header reveal">
+    <p class="kicker">{t.rssPage.kicker}</p>
+    <h1 class="page-title">{t.rssPage.heading}</h1>
+    <p class="page-intro">{t.rssPage.intro}</p>
+  </header>
+
+  <section class="rss-box reveal" aria-labelledby="rss-url-label">
+    <label class="rss-box-label" id="rss-url-label" for="rss-feed-url">
+      {t.rssPage.feedUrlLabel}
+    </label>
+    <div class="rss-url-row">
+      <input
+        id="rss-feed-url"
+        class="rss-url-input"
+        type="text"
+        readonly
+        value={feedPath}
+        data-feed-path={feedPath}
+      />
+      <button
+        type="button"
+        class="rss-btn"
+        id="rss-copy-btn"
+        data-default-label={t.rssPage.copyButton}
+        data-copied-label={t.rssPage.copiedLabel}
+      >
+        {t.rssPage.copyButton}
+      </button>
+    </div>
+    <div class="rss-actions">
+      <a class="subtle-link" href={feedPath}>
+        {t.rssPage.openXmlLabel} →
+      </a>
+    </div>
+  </section>
+
+  <section class="rss-how reveal">
+    <h2>{t.rssPage.howTitle}</h2>
+    <p>{t.rssPage.howBody}</p>
+  </section>
+
+  <section aria-labelledby="rss-entries-heading">
+    <div class="section-header-row">
+      <h2 class="section-heading" id="rss-entries-heading">
+        {t.rssPage.recentTitle}
+      </h2>
+      <span class="mono">{entries.length}</span>
+    </div>
+    <ul class="entry-list">
+      {entries.map((entry) => (
+        <EntryCard entry={entry} lang={lang} />
+      ))}
+    </ul>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('rss-feed-url');
+      const btn = document.getElementById('rss-copy-btn');
+      if (!input || !btn) return;
+
+      const feedPath = input.dataset.feedPath || input.value;
+      const fullUrl = new URL(feedPath, window.location.origin).toString();
+      input.value = fullUrl;
+
+      input.addEventListener('focus', () => input.select());
+
+      btn.addEventListener('click', async () => {
+        const defaultLabel = btn.dataset.defaultLabel || 'Copy';
+        const copiedLabel = btn.dataset.copiedLabel || 'Copied';
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(fullUrl);
+          } else {
+            input.select();
+            document.execCommand('copy');
+          }
+          btn.textContent = copiedLabel;
+          btn.classList.add('is-copied');
+          setTimeout(() => {
+            btn.textContent = defaultLabel;
+            btn.classList.remove('is-copied');
+          }, 1800);
+        } catch {
+          input.select();
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

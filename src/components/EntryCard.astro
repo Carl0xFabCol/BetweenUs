@@ -1,0 +1,53 @@
+---
+import { copy, type Lang } from '../i18n/ui';
+import {
+  estimateReadingTime,
+  formatEntryNumber,
+  formatShortDate,
+  type JournalEntry,
+} from '../lib/entries';
+import { entryHref } from '../lib/urls';
+
+interface Props {
+  entry: JournalEntry;
+  lang: Lang;
+}
+
+const { entry, lang } = Astro.props;
+const t = copy[lang];
+const readMin = estimateReadingTime(entry.body);
+const searchText = [
+  entry.data.title,
+  entry.data.summary,
+  entry.data.startingPoint,
+  t.categories[entry.data.category].label,
+  t.states[entry.data.state],
+]
+  .join(' ')
+  .toLowerCase();
+---
+
+<li
+  class="entry-row"
+  data-entry-item
+  data-category={entry.data.category}
+  data-search={searchText}
+>
+  <a class="entry-row-link" href={entryHref(lang, entry.data.slug)}>
+    <div class="entry-row-side">
+      <span class="entry-row-num">{formatEntryNumber(entry.data.number)}</span>
+      <time class="entry-row-date" datetime={entry.data.date.toISOString().slice(0, 10)}>
+        {formatShortDate(entry.data.date, lang)}
+      </time>
+    </div>
+    <div>
+      <h3 class="entry-row-title">{entry.data.title}</h3>
+      <p class="entry-row-summary">{entry.data.summary}</p>
+      <div class="entry-row-tags">
+        <span class="pill">{t.categories[entry.data.category].label}</span>
+        <span class="pill pill-accent">{t.states[entry.data.state]}</span>
+        <span class="mono">{readMin} {t.entry.minRead}</span>
+      </div>
+    </div>
+  </a>
+</li>

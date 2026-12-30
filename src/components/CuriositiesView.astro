@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { copy, otherLang, type Lang } from '../i18n/ui';
+import { formatShortDate } from '../lib/entries';
+import { curiositiesHref } from '../lib/urls';
+import esCuriosities from '../content/curiosities/es.json';
+import enCuriosities from '../content/curiosities/en.json';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+const items = lang === 'es' ? esCuriosities : enCuriosities;
+---
+
+<BaseLayout
+  lang={lang}
+  title={t.curiosities.heading}
+  description={t.curiosities.intro}
+  alternateHref={curiositiesHref(otherLang(lang))}
+  active="curiosities"
+>
+  <header class="page-header reveal">
+    <p class="kicker">{t.curiosities.stillPuzzling}</p>
+    <h1 class="page-title">{t.curiosities.heading}</h1>
+    <p class="page-intro">{t.curiosities.intro}</p>
+  </header>
+
+  <ol class="curiosity-full-list reveal">
+    {items.map((item) => (
+      <li class="curiosity-card">
+        <div class="curiosity-card-header">
+          <h2>{item.title}</h2>
+          <span class="mono">
+            {t.curiosities.addedLabel} · {formatShortDate(new Date(`${item.added}T00:00:00Z`), lang)}
+          </span>
+        </div>
+        <p class="curiosity-observation">{item.observation}</p>
+        <p class="curiosity-hypothesis">
+          <strong>{t.curiosities.partialHypothesis}:</strong>
+          {item.hypothesis}
+        </p>
+      </li>
+    ))}
+  </ol>
+</BaseLayout>

@@ -1,0 +1,82 @@
+name: Publish Daily Entry
+
+on:
+  schedule:
+    # Runs once every day at 07:00 UTC (08:00 CET / 09:00 CEST)
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Generate even if an entry already exists for today'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  write-entry:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.git_check.outputs.changed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate today's bilingual entry
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then
+            node scripts/publish-daily.mjs --force
+          else
+            node scripts/publish-daily.mjs
+          fi
+
+      - name: Check for generated files
+        id: git_check
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify Astro build passes
+        if: steps.git_check.outputs.changed == 'true'
+        run: npm run build
+
+      - name: Commit and push daily entry
+        if: steps.git_check.outputs.changed == 'true'
+        run: |
+          DATE=$(date -u +%Y-%m-%d)
+          git config user.name "entre-turnos-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add src/content/entries src/content/curiosities
+          git commit -m "journal: publish daily entry (${DATE})"
+          git push origin main
+
+  # Commits pushed with GITHUB_TOKEN do not trigger on:push workflows,
+  # so we call deploy.yml directly when a new entry is published.
+  deploy:
+    needs: write-entry
+    if: needs.write-entry.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

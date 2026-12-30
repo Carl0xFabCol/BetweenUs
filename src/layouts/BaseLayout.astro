@@ -1,0 +1,179 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { copy, otherLang, type Lang } from '../i18n/ui';
+import { homeHref, rssHref, withBase } from '../lib/urls';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  /** Exact path for the equivalent page in the other language */
+  alternateHref?: string;
+  /** Active nav section */
+  active?: 'home' | 'archive' | 'curiosities' | 'rss';
+  /** Show top reading progress bar */
+  showProgress?: boolean;
+  /** Omit canonical/hreflang on error pages */
+  noindex?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  alternateHref,
+  active,
+  showProgress = false,
+  noindex = false,
+} = Astro.props;
+
+const t = copy[lang];
+const altLang = otherLang(lang);
+const pageTitle = title ? `${title} · ${t.siteTitle}` : `${t.siteTitle} — ${t.siteSubtitle}`;
+const pageDescription = description || t.siteDescription;
+const resolvedAlternate = alternateHref || homeHref(altLang);
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : Astro.url.pathname;
+const altAbsoluteUrl = Astro.site
+  ? new URL(resolvedAlternate, Astro.site).toString()
+  : resolvedAlternate;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light" data-font-size="md">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDescription} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <link rel="alternate" hreflang={lang} href={canonicalUrl} />
+        <link rel="alternate" hreflang={altLang} href={altAbsoluteUrl} />
+      </>
+    )}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={t.siteTitle}
+      href={rssHref(lang)}
+    />
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>{pageTitle}</title>
+
+    <script is:inline>
+      (() => {
+        try {
+          const savedTheme = localStorage.getItem('et-theme');
+          const prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+          document.documentElement.dataset.theme = theme;
+
+          const savedSize = localStorage.getItem('et-font-size');
+          if (savedSize === 'sm' || savedSize === 'md' || savedSize === 'lg') {
+            document.documentElement.dataset.fontSize = savedSize;
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{t.controls.skipToContent}</a>
+    {showProgress && <div class="reading-progress" id="reading-progress" aria-hidden="true" />}
+
+    <Header lang={lang} active={active} alternateHref={resolvedAlternate} />
+
+    <main id="main-content">
+      <div class="container">
+        <slot />
+      </div>
+    </main>
+
+    <Footer lang={lang} />
+
+    <script is:inline>
+      (() => {
+        const themeBtn = document.getElementById('theme-toggle');
+        const sizeBtn = document.getElementById('font-size-toggle');
+        const sizes = ['sm', 'md', 'lg'];
+        const sizeLabels = { sm: 'A−', md: 'A', lg: 'A+' };
+
+        const syncThemeLabel = () => {
+          if (!themeBtn) return;
+          const isDark = document.documentElement.dataset.theme === 'dark';
+          themeBtn.textContent = isDark ? '☀' : '◐';
+          themeBtn.setAttribute('aria-pressed', String(isDark));
+        };
+
+        const syncSizeLabel = () => {
+          if (!sizeBtn) return;
+          const current = document.documentElement.dataset.fontSize || 'md';
+          sizeBtn.textContent = sizeLabels[current] || 'A';
+        };
+
+        syncThemeLabel();
+        syncSizeLabel();
+
+        if (themeBtn) {
+          themeBtn.addEventListener('click', () => {
+            const next =
+              document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.dataset.theme = next;
+            try {
+              localStorage.setItem('et-theme', next);
+            } catch {}
+            syncThemeLabel();
+          });
+        }
+
+        if (sizeBtn) {
+          sizeBtn.addEventListener('click', () => {
+            const current = document.documentElement.dataset.fontSize || 'md';
+            const next = sizes[(sizes.indexOf(current) + 1) % sizes.length];
+            document.documentElement.dataset.fontSize = next;
+            try {
+              localStorage.setItem('et-font-size', next);
+            } catch {}
+            syncSizeLabel();
+          });
+        }
+
+        const progressBar = document.getElementById('reading-progress');
+        if (progressBar) {
+          const updateProgress = () => {
+            const doc = document.documentElement;
+            const max = doc.scrollHeight - doc.clientHeight;
+            const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+            progressBar.style.width = `${pct}%`;
+          };
+          window.addEventListener('scroll', updateProgress, { passive: true });
+          updateProgress();
+        }
+      })();
+    </script>
+  </body>
+</html>

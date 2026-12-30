@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { homeHref } from '../lib/urls';
+---
+
+<BaseLayout
+  lang="es"
+  title="404"
+  description="Página no encontrada / Page not found"
+  noindex={true}
+>
+  <section class="page-header reveal" style="padding-block: 3rem;">
+    <p class="kicker">404</p>
+    <h1 class="page-title">Aquí no hay ningún turno.</h1>
+    <p class="page-intro" style="margin-bottom: 1.5rem;">
+      Esta página no existe o cambió de sitio. En el otro idioma tampoco está.<br />
+      <em>This page does not exist or moved somewhere else.</em>
+    </p>
+    <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+      <a class="subtle-link" href={homeHref('es')}>← Volver al inicio</a>
+      <a class="subtle-link" href={homeHref('en')}>← Back to English home</a>
+    </div>
+  </section>
+</BaseLayout>
