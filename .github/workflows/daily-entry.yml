@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.git_check.outputs.changed }}
+      commit_sha: ${{ steps.commit_step.outputs.sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -61,6 +62,7 @@ jobs:
         run: npm run build
 
       - name: Commit and push daily entry
+        id: commit_step
         if: steps.git_check.outputs.changed == 'true'
         run: |
           DATE=$(date -u +%Y-%m-%d)
@@ -69,13 +71,16 @@ jobs:
           git add src/content/entries src/content/curiosities
           git commit -m "journal: publish daily entry (${DATE})"
           git push origin main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   # Commits pushed with GITHUB_TOKEN do not trigger on:push workflows,
-  # so we call deploy.yml directly when a new entry is published.
+  # so we call deploy.yml directly with the newly pushed commit SHA.
   deploy:
     needs: write-entry
     if: needs.write-entry.outputs.changed == 'true'
     uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ needs.write-entry.outputs.commit_sha }}
     permissions:
       contents: read
       pages: write
