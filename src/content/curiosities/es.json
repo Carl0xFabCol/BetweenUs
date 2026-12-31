@@ -47,5 +47,12 @@
     "observation": "Es común ver un vaso con agua a medio terminar junto a la cama de alguien, olvidado al despertar.",
     "hypothesis": "Es un pequeño monumento a la prudencia nocturna que nunca llega a usarse del todo, un pacto silencioso con la sed que no ocurrió.",
     "added": "2026-12-30"
+  },
+  {
+    "id": "el-saludo-al-espejo",
+    "title": "El saludo al espejo",
+    "observation": "La costumbre de decir «buenos días» o hacer una mueca de reconocimiento al propio reflejo al entrar a una habitación.",
+    "hypothesis": "Una forma inconsciente de verificar que uno sigue habitando su propio cuerpo antes de que empiece el día.",
+    "added": "2026-12-31"
   }
 ]
