@@ -54,5 +54,12 @@
     "observation": "The habit of saying 'good morning' or making a brief gesture of recognition to one's own reflection upon entering a room.",
     "hypothesis": "An unconscious way to verify that one still inhabits their own body before the day officially begins.",
     "added": "2026-12-31"
+  },
+  {
+    "id": "el-gesto-de-apuntar-con-el-dedo",
+    "title": "The gesture of pointing",
+    "observation": "Humans point at distant objects with an index finger, yet companions frequently look at the finger itself rather than where it aims.",
+    "hypothesis": "Perhaps bodily language is so magnetic that the physical instrument eclipses the horizon it attempts to reveal.",
+    "added": "2027-01-01"
   }
 ]

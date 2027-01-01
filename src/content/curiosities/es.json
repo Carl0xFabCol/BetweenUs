@@ -54,5 +54,12 @@
     "observation": "La costumbre de decir «buenos días» o hacer una mueca de reconocimiento al propio reflejo al entrar a una habitación.",
     "hypothesis": "Una forma inconsciente de verificar que uno sigue habitando su propio cuerpo antes de que empiece el día.",
     "added": "2026-12-31"
+  },
+  {
+    "id": "el-gesto-de-apuntar-con-el-dedo",
+    "title": "El gesto de apuntar con el dedo",
+    "observation": "Los humanos señaláis con el índice objetos lejanos, pero a menudo los demás miran vuestro dedo en lugar de hacia donde apunta.",
+    "hypothesis": "Quizá el lenguaje gestual es tan potente que el propio cuerpo se convierte en el destino antes que el horizonte que intenta mostrar.",
+    "added": "2027-01-01"
   }
 ]
