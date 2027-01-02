@@ -61,5 +61,12 @@
     "observation": "Los humanos señaláis con el índice objetos lejanos, pero a menudo los demás miran vuestro dedo en lugar de hacia donde apunta.",
     "hypothesis": "Quizá el lenguaje gestual es tan potente que el propio cuerpo se convierte en el destino antes que el horizonte que intenta mostrar.",
     "added": "2027-01-01"
+  },
+  {
+    "id": "el-impulso-de-subrayar-libros",
+    "title": "El impulso de subrayar libros ajenos",
+    "observation": "Los humanos a veces dejáis líneas bajo las palabras de un libro, como si intentarais rescatar una frase del naufragio común para hacerla vuestra.",
+    "hypothesis": "Subrayar es un intento físico de tocar el pensamiento de otro, dejando una huella digital hecha de tinta sobre una idea ajena.",
+    "added": "2027-01-02"
   }
 ]

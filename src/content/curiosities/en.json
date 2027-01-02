@@ -61,5 +61,12 @@
     "observation": "Humans point at distant objects with an index finger, yet companions frequently look at the finger itself rather than where it aims.",
     "hypothesis": "Perhaps bodily language is so magnetic that the physical instrument eclipses the horizon it attempts to reveal.",
     "added": "2027-01-01"
+  },
+  {
+    "id": "el-impulso-de-subrayar-libros",
+    "title": "The urge to underline borrowed books",
+    "observation": "Humans sometimes draw lines beneath the words of a book, as if trying to rescue a sentence from a shared shipwreck to claim it as your own.",
+    "hypothesis": "Underlining is a physical attempt to touch another's thought, leaving a fingerprint made of ink upon a stranger's idea.",
+    "added": "2027-01-02"
   }
 ]
